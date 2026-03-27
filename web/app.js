@@ -19,8 +19,12 @@ import {
 const STORAGE_KEY = "lumaflow-studio-v2";
 
 const elements = {
+  editorGrid: document.getElementById("editorGrid"),
   stageCanvas: document.getElementById("stageCanvas"),
   stageEmpty: document.querySelector(".stage-empty"),
+  stageViewport: document.getElementById("stageViewport"),
+  stageWrap: document.getElementById("stageWrap"),
+  stageSurface: document.getElementById("stageSurface"),
   layerCountReadout: document.getElementById("layerCountReadout"),
   sceneName: document.getElementById("sceneName"),
   backgroundInput: document.getElementById("backgroundInput"),
@@ -40,8 +44,11 @@ const elements = {
   micButton: document.getElementById("micButton"),
   playButton: document.getElementById("playButton"),
   stopButton: document.getElementById("stopButton"),
+  fitViewButton: document.getElementById("fitViewButton"),
+  centerViewButton: document.getElementById("centerViewButton"),
   gainInput: document.getElementById("gainInput"),
   smoothingInput: document.getElementById("smoothingInput"),
+  zoomInput: document.getElementById("zoomInput"),
   clipStartInput: document.getElementById("clipStartInput"),
   clipDurationInput: document.getElementById("clipDurationInput"),
   energyReadout: document.getElementById("energyReadout"),
@@ -53,7 +60,9 @@ const elements = {
   libraryPane: document.getElementById("libraryPane"),
   layerList: document.getElementById("layerList"),
   inspectorTitle: document.getElementById("inspectorTitle"),
-  inspectorPane: document.getElementById("inspectorPane")
+  inspectorPane: document.getElementById("inspectorPane"),
+  paneToggleButtons: Array.from(document.querySelectorAll("[data-pane-toggle]")),
+  resizers: Array.from(document.querySelectorAll("[data-resizer]"))
 };
 
 const state = {
@@ -75,7 +84,14 @@ const state = {
   needsSceneSync: true,
   scrubTime: 0,
   recording: null,
-  lastFrameAt: performance.now()
+  lastFrameAt: performance.now(),
+  stageZoom: 1,
+  collapsedPanes: {
+    left: false,
+    layers: false,
+    settings: false,
+    export: false
+  }
 };
 
 state.audioElement.crossOrigin = "anonymous";
@@ -87,6 +103,7 @@ const visualizer = createVisualizer(elements.stageCanvas);
 
 bindEvents();
 renderAll();
+fitStageToViewport();
 tick();
 
 function bindEvents() {
@@ -181,6 +198,8 @@ function bindEvents() {
   elements.micButton.addEventListener("click", toggleMic);
   elements.playButton.addEventListener("click", togglePlayback);
   elements.stopButton.addEventListener("click", stopPlayback);
+  elements.fitViewButton.addEventListener("click", fitStageToViewport);
+  elements.centerViewButton.addEventListener("click", centerStageViewport);
   elements.gainInput.addEventListener("input", () => {
     state.scene.audio.gain = Number(elements.gainInput.value);
     if (state.gainNode) {
@@ -203,6 +222,24 @@ function bindEvents() {
   elements.clipDurationInput.addEventListener("change", () => {
     state.scene.export.clipDuration = clampNumber(elements.clipDurationInput.value, 6, 1, state.scene.duration);
   });
+  elements.zoomInput.addEventListener("input", () => {
+    state.stageZoom = Number(elements.zoomInput.value);
+    applyStageZoom();
+  });
+  elements.paneToggleButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const key = button.dataset.paneToggle;
+      state.collapsedPanes[key] = !state.collapsedPanes[key];
+      renderPaneState();
+    });
+  });
+  elements.resizers.forEach((handle) => {
+    handle.addEventListener("pointerdown", (event) => startResizing(event, handle.dataset.resizer));
+  });
+  window.addEventListener("resize", () => {
+    applyStageZoom();
+    centerStageViewport();
+  });
 }
 
 function renderAll() {
@@ -212,6 +249,7 @@ function renderAll() {
   renderLayers();
   renderInspector();
   renderSettingsButtons();
+  renderPaneState();
   syncSceneToRenderer();
 }
 
@@ -223,6 +261,7 @@ function renderSceneMeta() {
   elements.backgroundHexReadout.textContent = state.scene.background;
   elements.clipStartInput.value = String(state.scene.export.clipStart);
   elements.clipDurationInput.value = String(state.scene.export.clipDuration);
+  elements.zoomInput.value = String(state.stageZoom);
   elements.layerCountReadout.textContent = String(state.scene.layers.length).padStart(3, "0");
   elements.stageEmpty.style.display = state.scene.layers.length ? "none" : "block";
 }
@@ -660,6 +699,8 @@ function syncSceneToRenderer() {
   }
   visualizer.setScene(state.scene);
   state.needsSceneSync = false;
+  applyStageZoom();
+  centerStageViewport();
 }
 
 async function exportCurrentFrame() {
@@ -799,6 +840,87 @@ function markSceneDirty() {
 
 function setStatus(text) {
   elements.statusReadout.textContent = text;
+}
+
+function renderPaneState() {
+  const keys = Object.keys(state.collapsedPanes);
+  keys.forEach((key) => {
+    elements.editorGrid.dataset[`${key}Collapsed`] = String(state.collapsedPanes[key]);
+    const pane = document.querySelector(`.${key}-pane`);
+    if (pane) {
+      pane.classList.toggle("is-collapsed", state.collapsedPanes[key]);
+    }
+    const button = elements.paneToggleButtons.find((item) => item.dataset.paneToggle === key);
+    if (button) {
+      button.textContent = state.collapsedPanes[key] ? "Show" : "Hide";
+    }
+  });
+}
+
+function startResizing(event, key) {
+  if (window.innerWidth <= 1160) {
+    return;
+  }
+  event.preventDefault();
+  const startX = event.clientX;
+  const root = document.documentElement;
+  const variableMap = {
+    left: "--left-pane-width",
+    layers: "--layers-pane-width",
+    settings: "--settings-pane-width"
+  };
+  const cssVar = variableMap[key];
+  if (!cssVar) {
+    return;
+  }
+  const startWidth = parseFloat(getComputedStyle(root).getPropertyValue(cssVar));
+
+  function onMove(moveEvent) {
+    const delta = moveEvent.clientX - startX;
+    let nextWidth = startWidth;
+    if (key === "left") {
+      nextWidth = startWidth + delta;
+    } else {
+      nextWidth = startWidth + delta;
+    }
+    nextWidth = Math.max(160, Math.min(420, nextWidth));
+    root.style.setProperty(cssVar, `${nextWidth}px`);
+    centerStageViewport();
+  }
+
+  function onUp() {
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+  }
+
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+}
+
+function fitStageToViewport() {
+  const viewport = elements.stageViewport;
+  const widthRatio = (viewport.clientWidth - 48) / state.scene.width;
+  const heightRatio = (viewport.clientHeight - 48) / state.scene.height;
+  state.stageZoom = Math.max(0.35, Math.min(2.2, Math.min(widthRatio, heightRatio, 1)));
+  applyStageZoom();
+  centerStageViewport();
+  renderSceneMeta();
+}
+
+function applyStageZoom() {
+  elements.stageSurface.style.transform = `scale(${state.stageZoom})`;
+  elements.stageSurface.style.width = `${state.scene.width}px`;
+  elements.stageSurface.style.height = `${state.scene.height}px`;
+}
+
+function centerStageViewport() {
+  const viewport = elements.stageViewport;
+  const scaledWidth = state.scene.width * state.stageZoom;
+  const scaledHeight = state.scene.height * state.stageZoom;
+  const extraX = Math.max(0, (scaledWidth - viewport.clientWidth) / 2);
+  const extraY = Math.max(0, (scaledHeight - viewport.clientHeight) / 2);
+  viewport.scrollLeft = extraX;
+  viewport.scrollTop = extraY;
 }
 
 function downloadBlob(blob, name) {

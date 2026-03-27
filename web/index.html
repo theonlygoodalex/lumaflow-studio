@@ -14,11 +14,12 @@
         <div class="header-actions"></div>
       </header>
 
-      <main class="editor-grid">
+      <main id="editorGrid" class="editor-grid">
         <aside class="pane left-pane">
           <div class="pane-head">
             <span>01</span>
             <strong>Effects</strong>
+            <button class="pane-toggle" data-pane-toggle="left">Hide</button>
           </div>
 
           <div class="tab-row">
@@ -33,13 +34,18 @@
           <div id="libraryPane" class="library-pane"></div>
         </aside>
 
+        <div class="panel-resizer" data-resizer="left" aria-hidden="true"></div>
+
         <section class="stage-pane">
           <div class="stage-toolbar">
             <button id="playButton">Play</button>
             <button id="stopButton">Stop</button>
             <button id="micButton">Mic</button>
+            <button id="fitViewButton">Fit</button>
+            <button id="centerViewButton">Center</button>
             <label class="toolbar-label">Gain <input id="gainInput" type="range" min="0.2" max="3" step="0.05" value="1" /></label>
             <label class="toolbar-label">Smooth <input id="smoothingInput" type="range" min="0.1" max="0.95" step="0.05" value="0.72" /></label>
+            <label class="toolbar-label">Zoom <input id="zoomInput" type="range" min="0.35" max="2.2" step="0.05" value="1" /></label>
             <div class="toolbar-metrics">
               <span>eng <strong id="energyReadout">0.00</strong></span>
               <span>fps <strong id="fpsReadout">0</strong></span>
@@ -47,8 +53,12 @@
             </div>
           </div>
 
-          <div class="stage-wrap">
-            <canvas id="stageCanvas" width="1080" height="1080"></canvas>
+          <div id="stageViewport" class="stage-viewport">
+            <div id="stageWrap" class="stage-wrap">
+              <div id="stageSurface" class="stage-surface">
+                <canvas id="stageCanvas" width="1080" height="1080"></canvas>
+              </div>
+            </div>
             <div class="stage-empty">
               <span>Click an element in the left panel to add it.</span>
             </div>
@@ -64,14 +74,18 @@
           <div class="pane-head">
             <span>02</span>
             <strong>Layers</strong>
+            <button class="pane-toggle" data-pane-toggle="layers">Hide</button>
           </div>
           <div id="layerList" class="stack-list"></div>
         </aside>
+
+        <div class="panel-resizer" data-resizer="layers" aria-hidden="true"></div>
 
         <aside class="pane settings-pane">
           <div class="pane-head">
             <span>03</span>
             <strong>Settings</strong>
+            <button class="pane-toggle" data-pane-toggle="settings">Hide</button>
           </div>
           <div class="settings-block">
             <label>Scene Name</label>
@@ -104,10 +118,13 @@
           <div class="pane-subhead">Inspector: <strong id="inspectorTitle">Settings</strong></div>
         </aside>
 
+        <div class="panel-resizer" data-resizer="settings" aria-hidden="true"></div>
+
         <aside class="pane export-pane">
           <div class="pane-head">
             <span>04</span>
             <strong>Export</strong>
+            <button class="pane-toggle" data-pane-toggle="export">Hide</button>
           </div>
           <div class="settings-block">
             <label>Resolution</label>
