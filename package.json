@@ -1,0 +1,47 @@
+{
+  "name": "sharp-ae-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone local animator for Apple's SHARP image-to-gaussian splat workflow with optional After Effects export.",
+  "main": "app/main.js",
+  "scripts": {
+    "dev": "node bridge/server.js",
+    "start": "node bridge/server.js",
+    "studio": "node bridge/server.js",
+    "app": "electron .",
+    "app:dev": "electron .",
+    "install:ae-panel": "node scripts/install-extension.js"
+  },
+  "dependencies": {
+    "@sparkjsdev/spark": "^0.1.10",
+    "cors": "^2.8.5",
+    "electron-store": "^10.1.0",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.2",
+    "open": "^10.1.0",
+    "three": "^0.183.2",
+    "ws": "^8.18.1"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.alexsheyn.sharpae.companion",
+    "productName": "SHARP Motion Studio",
+    "files": [
+      "app/**/*",
+      "bridge/**/*",
+      "common/**/*",
+      "panel/**/*",
+      "host/**/*",
+      "CSXS/**/*",
+      "scripts/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "target": "dmg"
+    }
+  }
+}

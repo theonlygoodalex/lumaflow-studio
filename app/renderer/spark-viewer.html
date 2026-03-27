@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SHARP Spark Viewer</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at top, rgba(255, 171, 79, 0.14), transparent 30%),
+          linear-gradient(180deg, #070c13, #0b121c);
+        color: #eaf2ff;
+        font-family: "Avenir Next", "SF Pro Display", sans-serif;
+      }
+
+      #stage {
+        position: absolute;
+        inset: 0;
+      }
+
+      #overlay {
+        position: absolute;
+        left: 14px;
+        top: 14px;
+        max-width: min(420px, calc(100% - 28px));
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(7, 11, 18, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 12px;
+        line-height: 1.4;
+        white-space: pre-wrap;
+        pointer-events: none;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../node_modules/three/build/three.module.js",
+          "@sparkjsdev/spark": "../../node_modules/@sparkjsdev/spark/dist/spark.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="overlay">Preparing Spark viewer…</div>
+    <script type="module" src="./spark-viewer.js"></script>
+  </body>
+</html>

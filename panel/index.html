@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SHARP for AE</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <p class="eyebrow">After Effects + Apple SHARP</p>
+        <h1>SHARP for AE</h1>
+        <p class="subcopy">
+          Turn a still image into a Gaussian splat scene, preview it, then animate the camera path with normal AE keyframes.
+        </p>
+      </header>
+
+      <section class="card">
+        <div class="bridge-banner" id="bridgeBanner" hidden>
+          <div class="bridge-copy">
+            <strong id="bridgeBannerTitle">Bridge unavailable</strong>
+            <span id="bridgeBannerText">Open the SHARP companion app and make sure the engine is running.</span>
+          </div>
+          <button id="bridgeRetryButton" type="button">Retry</button>
+        </div>
+
+        <label for="imageInput">Source image</label>
+        <input id="imageInput" type="file" accept="image/*" />
+
+        <label for="checkpointInput">Checkpoint path (optional)</label>
+        <input id="checkpointInput" type="text" placeholder="/path/to/sharp_2572gikvuh.pt" />
+
+        <label for="renderQualitySelect">Render quality</label>
+        <select id="renderQualitySelect">
+          <option value="draft">Draft</option>
+          <option value="balanced" selected>Balanced</option>
+          <option value="high">High</option>
+          <option value="ultra">Ultra</option>
+        </select>
+
+        <div class="button-row">
+          <button id="healthButton">Check Bridge</button>
+          <button id="generateButton" class="primary">Generate Splat</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="button-row">
+          <button id="createRigButton">Create AE Rig</button>
+          <button id="previewCurrentFrameButton">Preview Current Frame</button>
+          <button id="renderKeysButton">Render Sequence From Keys</button>
+        </div>
+        <div class="status-toolbar">
+          <span id="statusTitle">Status</span>
+          <div class="status-actions">
+            <button id="copyStatusButton" type="button">Copy Status</button>
+            <button id="clearStatusButton" type="button">Clear</button>
+          </div>
+        </div>
+        <textarea id="statusBox" readonly>Start the SHARP companion app first, then click Check Bridge.</textarea>
+      </section>
+
+      <section class="card viewer-card">
+        <div class="viewer-head">
+          <h2>Preview</h2>
+          <span id="viewerMeta">No splat loaded.</span>
+        </div>
+        <iframe id="viewerFrame" title="SHARP Viewer" src="about:blank"></iframe>
+      </section>
+    </div>
+
+    <script src="./csinterface.js"></script>
+    <script src="./main.js"></script>
+  </body>
+</html>

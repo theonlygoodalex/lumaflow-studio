@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LumaFlow Embed</title>
+    <link rel="stylesheet" href="/web/styles.css" />
+  </head>
+  <body class="studio">
+    <div class="frame">
+      <header class="app-header">
+        <div class="header-block">EMBED</div>
+        <div class="header-block center">LIVE</div>
+        <div class="header-actions">
+          <button id="embedPlayButton" class="header-mini">PLAY</button>
+          <button id="embedMicButton" class="header-mini">MIC</button>
+        </div>
+      </header>
+      <main class="editor-grid">
+        <section class="stage-pane" style="grid-column: 1 / span 3;">
+          <div class="stage-wrap">
+            <canvas id="embedCanvas" width="1080" height="1080"></canvas>
+          </div>
+          <div class="status-strip">
+            <span id="embedStatus">waiting</span>
+            <span class="status-right">embed runtime</span>
+          </div>
+        </section>
+        <aside class="pane export-pane">
+          <div class="pane-head"><span>01</span><strong>Audio</strong></div>
+          <div class="settings-block">
+            <label>Direct Audio URL</label>
+            <input id="embedAudioUrl" type="url" placeholder="https://example.com/audio.mp3" />
+            <button id="embedLoadUrlButton">Load</button>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="/web/embed.js"></script>
+  </body>
+</html>

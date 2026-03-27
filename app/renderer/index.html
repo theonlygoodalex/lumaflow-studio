@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SHARP Animator</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <p class="eyebrow">Standalone Animator</p>
+          <h1>SHARP Motion Studio</h1>
+          <p class="lede">Generate a SHARP splat, keyframe camera moves, preview the result, and export a PNG sequence.</p>
+        </div>
+        <div class="topbar-actions">
+          <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" hidden />
+          <input id="sceneInput" type="file" accept=".ply,.splat,.spz" hidden />
+          <button id="pickImageButton" class="primary">Import Image</button>
+          <button id="pickSceneButton">Import Splat</button>
+          <button id="generateButton">Generate Splat</button>
+          <button id="renderButton">Render PNG Sequence</button>
+        </div>
+      </header>
+      <div id="statusBanner" class="status-banner hidden">
+        <strong id="statusBannerTitle">Bridge offline</strong>
+        <span id="statusBannerText">Trying to reconnect the SHARP engine…</span>
+      </div>
+
+      <main class="workspace">
+        <aside class="sidebar left">
+          <section class="panel project-panel">
+            <div class="panel-head">
+              <h2>Project</h2>
+              <span id="bridgeBadge" class="badge">Checking bridge…</span>
+            </div>
+            <div class="field-stack">
+              <div class="stat">
+                <span class="stat-label">Source</span>
+                <strong id="sourceImageLabel">No source selected</strong>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Splat status</span>
+                <strong id="shotStatusLabel">Waiting for source</strong>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Output</span>
+                <strong id="outputLabel">PNG sequence</strong>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Bridge detail</span>
+                <strong id="bridgeDetailLabel">Waiting for connection</strong>
+              </div>
+            </div>
+            <div class="field-stack">
+              <label class="field-label" for="durationInput">Duration (sec)</label>
+              <input id="durationInput" type="number" min="1" max="20" step="0.5" value="4" />
+              <label class="field-label" for="fpsInput">FPS</label>
+              <input id="fpsInput" type="number" min="12" max="60" step="1" value="24" />
+              <label class="field-label" for="compWidthInput">Comp width</label>
+              <input id="compWidthInput" type="number" min="128" max="8192" step="1" value="1080" />
+              <label class="field-label" for="compHeightInput">Comp height</label>
+              <input id="compHeightInput" type="number" min="128" max="8192" step="1" value="1350" />
+              <label class="field-label" for="renderQualitySelect">Render quality</label>
+              <select id="renderQualitySelect">
+                <option value="draft">Draft</option>
+                <option value="balanced" selected>Balanced</option>
+                <option value="high">High</option>
+                <option value="ultra">Ultra</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="panel layers-panel">
+            <div class="panel-head">
+              <h2>Layers</h2>
+            </div>
+            <div id="layerList" class="layer-list"></div>
+          </section>
+
+          <section class="panel utility-panel">
+            <div class="panel-head">
+              <h2>Utility</h2>
+            </div>
+            <div class="utility-actions">
+              <button id="refreshStatusButton">Refresh Bridge</button>
+              <button id="openExtensionFolderButton">Open Adobe Folder</button>
+              <button id="installExtensionButton">Install AE Plugin</button>
+            </div>
+            <p class="utility-note">After Effects is now optional. Use it later only if you want to composite the PNG sequence there.</p>
+          </section>
+        </aside>
+
+        <section class="viewport-column">
+          <section class="panel viewport-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Viewport</h2>
+                <p id="viewportMeta" class="subtle">Import an image, generate the splat, then scrub the timeline.</p>
+              </div>
+              <div class="viewport-actions">
+                <button id="fitViewButton">Fit View</button>
+                <button id="resetCameraButton">Reset Camera</button>
+                <button id="pickOrbitTargetButton">Pick Pivot</button>
+                <button id="resetOrbitTargetButton">Reset Pivot</button>
+              </div>
+            </div>
+            <div class="viewport-frame">
+              <iframe id="previewFrame" title="Splat preview"></iframe>
+              <div id="compositionGuide" class="composition-guide" aria-hidden="true">
+                <div class="composition-guide-label" id="compositionGuideLabel">1080 × 1350</div>
+              </div>
+              <div id="viewportEmpty" class="viewport-empty">
+                <strong>No splat loaded yet.</strong>
+                <span>Import an image or an existing splat file to open the live preview.</span>
+              </div>
+            </div>
+            <div class="transport">
+              <button id="playButton">Play</button>
+              <button id="addKeyframeButton">Set Keyframe</button>
+              <button id="deleteKeyframeButton">Delete Keyframe</button>
+              <div class="time-readout">
+                <span id="currentTimeLabel">0.00s</span>
+                <span>/</span>
+                <span id="durationLabel">4.00s</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel timeline-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Timeline</h2>
+                <p class="subtle">Click a property row to edit it. Scrub to preview the current frame.</p>
+              </div>
+              <div class="timeline-toolbar">
+                <label class="field-label" for="timelineZoomInput">Zoom</label>
+                <input id="timelineZoomInput" type="range" min="80" max="360" step="10" value="140" />
+              </div>
+            </div>
+            <div class="timeline-header">
+              <input id="timeSlider" type="range" min="0" max="4" step="0.01" value="0" />
+            </div>
+            <div id="timelineScroller" class="timeline-scroller">
+              <div id="timelineCanvas" class="timeline-canvas">
+                <div class="timeline-ruler">
+                  <div id="timelineTicks" class="timeline-ticks"></div>
+                </div>
+                <div id="timelineTracks" class="timeline-tracks"></div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <aside class="sidebar right">
+          <section class="panel inspector-panel">
+            <div class="panel-head">
+              <h2>Inspector</h2>
+              <span id="selectedPropertyBadge" class="badge accent">Orbit Yaw</span>
+            </div>
+            <div class="field-stack">
+              <label class="field-label" for="propertySelect">Property</label>
+              <select id="propertySelect"></select>
+
+              <label class="field-label" for="propertySlider" id="propertySliderLabel">Orbit Yaw</label>
+              <input id="propertySlider" type="range" />
+              <div class="range-value-row">
+                <span id="propertyValueLabel">0°</span>
+                <button id="resetPropertyButton">Reset Property</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel camera-panel">
+            <div class="panel-head">
+              <h2>Current Camera</h2>
+            </div>
+            <div id="cameraReadout" class="camera-readout"></div>
+          </section>
+
+          <section class="panel log-panel">
+            <div class="panel-head">
+              <h2>Status</h2>
+              <div class="viewport-actions">
+                <button id="copyLogButton">Copy</button>
+                <button id="clearLogButton">Clear</button>
+              </div>
+            </div>
+            <textarea id="logBox" readonly></textarea>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script src="./main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,214 @@
+:root {
+  color-scheme: dark;
+  --bg: #09111a;
+  --bg-soft: #122031;
+  --card: rgba(11, 18, 27, 0.82);
+  --line: rgba(255, 255, 255, 0.1);
+  --text: #eef5ff;
+  --muted: #9fb2ca;
+  --accent: #ff9e45;
+  --accent-strong: #ffd285;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top, rgba(255, 158, 69, 0.24), transparent 28%),
+    linear-gradient(180deg, #0a1018 0%, #101c2b 40%, #0a1118 100%);
+  color: var(--text);
+  font-family: "SF Pro Display", "Avenir Next", "Segoe UI", sans-serif;
+}
+
+body {
+  padding: 16px;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hero {
+  padding: 16px 16px 8px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 11px;
+  color: var(--accent-strong);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.subcopy {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.card {
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bridge-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 159, 67, 0.12);
+  border: 1px solid rgba(255, 179, 102, 0.28);
+}
+
+.bridge-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #ffe4bf;
+  font-size: 12px;
+}
+
+.bridge-copy strong {
+  color: #ffd28e;
+}
+
+#bridgeRetryButton {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+}
+
+label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+input[type="file"],
+input[type="text"],
+select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-soft);
+  color: var(--text);
+  padding: 10px 12px;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+}
+
+button {
+  flex: 1;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text);
+  transition: transform 140ms ease, background 140ms ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+button.primary {
+  background: linear-gradient(135deg, #ff9447, #ffbf69);
+  color: #2d1800;
+  font-weight: 700;
+}
+
+.status-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.status-actions button {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+#statusTitle {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+#statusBox {
+  margin: 0;
+  min-height: 160px;
+  max-height: 240px;
+  overflow: auto;
+  resize: vertical;
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  background: #081019;
+  border: 1px solid var(--line);
+  color: #d6e5f8;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  font-family: "SF Mono", "Menlo", monospace;
+}
+
+.viewer-card {
+  min-height: 320px;
+}
+
+.viewer-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.viewer-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+#viewerMeta {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+#viewerFrame {
+  width: 100%;
+  min-height: 320px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #070b10;
+}
