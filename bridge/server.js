@@ -234,6 +234,10 @@ app.get("/embed", (_req, res) => {
   res.sendFile(path.join(ROOT, "web", "embed.html"));
 });
 
+app.get("/", (_req, res) => {
+  res.redirect("/studio");
+});
+
 const server = require("http").createServer(app);
 const wss = new WebSocketServer({ noServer: true });
 
