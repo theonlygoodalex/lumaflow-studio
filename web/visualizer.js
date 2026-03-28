@@ -407,7 +407,7 @@ function sanitizeLayer(layer) {
     enabled: typeof layer.enabled === "boolean" ? layer.enabled : true,
     blendMode: BLEND_MODES.includes(layer.blendMode) ? layer.blendMode : "screen",
     opacity: clampNumber(layer.opacity, 1, 0, 1),
-    audioAmount: clampNumber(layer.audioAmount, 1, 0, 3),
+    audioAmount: clampNumber(layer.audioAmount, 1, 0, 6),
     colorA: safeColor(layer.colorA, "#ffffff"),
     colorB: safeColor(layer.colorB, "#8fd7ff"),
     params,
@@ -434,7 +434,7 @@ function sanitizeEffect(effect) {
     type: effect.type,
     name: safeText(effect.name, definition.label),
     enabled: typeof effect.enabled === "boolean" ? effect.enabled : true,
-    amount: clampNumber(effect.amount, 1, 0, 2),
+    amount: clampNumber(effect.amount, 1, 0, 4),
     params
   };
 }
@@ -1157,10 +1157,10 @@ function getNoisePattern(ctx, scale) {
 
 function applyAudioAmount(features, amount) {
   return {
-    energy: Math.min(2.5, features.energy * amount),
-    bass: Math.min(2.5, features.bass * amount),
-    mid: Math.min(2.5, features.mid * amount),
-    treble: Math.min(2.5, features.treble * amount),
+    energy: Math.min(6, features.energy * amount),
+    bass: Math.min(6, features.bass * amount),
+    mid: Math.min(6, features.mid * amount),
+    treble: Math.min(6, features.treble * amount),
     waveform: features.waveform,
     spectrum: features.spectrum
   };

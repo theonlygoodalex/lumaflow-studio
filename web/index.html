@@ -15,6 +15,94 @@
       </header>
 
       <main id="editorGrid" class="editor-grid">
+        <div class="workspace-rail">
+          <div class="stage-toolbar">
+            <div class="toolbar-left">
+              <button id="playButton">Play</button>
+              <button id="stopButton">Stop</button>
+              <button id="micButton">Mic</button>
+              <button id="fitViewButton">Fit</button>
+              <button id="centerViewButton">Center</button>
+            </div>
+            <div class="toolbar-center">
+              <label class="toolbar-label">Gain <input id="gainInput" type="range" min="0.2" max="3" step="0.05" value="1" /></label>
+              <label class="toolbar-label">Smooth <input id="smoothingInput" type="range" min="0.1" max="0.95" step="0.05" value="0.72" /></label>
+              <label class="toolbar-label">Zoom <input id="zoomInput" type="range" min="0.35" max="2.2" step="0.05" value="1" /></label>
+            </div>
+            <div class="toolbar-right">
+              <div id="panelRestoreBar" class="panel-restore-bar">
+                <button class="restore-chip" data-pane-restore="left">Effects</button>
+                <button class="restore-chip" data-pane-restore="layers">Layers</button>
+                <button class="restore-chip" data-pane-restore="settings">Inspector</button>
+              </div>
+              <div class="menu-group">
+                <button id="sceneMenuButton" class="menu-button">Scene</button>
+                <button id="exportMenuButton" class="menu-button">Export</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="sceneDrawer" class="top-drawer">
+            <div class="drawer-grid">
+              <div class="settings-block">
+                <label>Scene Name</label>
+                <input id="sceneName" type="text" value="new_scene" />
+              </div>
+              <div class="settings-block">
+                <label>Background</label>
+                <div class="color-row">
+                  <input id="backgroundInput" type="color" value="#000000" />
+                  <span id="backgroundHexReadout">#000000</span>
+                </div>
+              </div>
+              <div class="settings-block">
+                <label>Canvas</label>
+                <div class="button-grid">
+                  <button data-canvas-preset="square" class="active">Square</button>
+                  <button data-canvas-preset="portrait">Portrait</button>
+                  <button data-canvas-preset="landscape">Landscape</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="exportDrawer" class="top-drawer">
+            <div class="drawer-grid">
+              <div class="settings-block">
+                <label>Resolution</label>
+                <div class="button-grid">
+                  <button data-scale="1" class="active">1x</button>
+                  <button data-scale="2">2x</button>
+                  <button data-scale="4">4x</button>
+                </div>
+              </div>
+              <div class="settings-block">
+                <label>Format</label>
+                <div class="button-grid">
+                  <button data-format="webm" class="active">WebM</button>
+                  <button data-format="mp4">MP4</button>
+                </div>
+              </div>
+              <div class="settings-block">
+                <label>Clip Start</label>
+                <input id="clipStartInput" type="number" min="0" step="0.1" value="0" />
+              </div>
+              <div class="settings-block">
+                <label>Clip Duration</label>
+                <input id="clipDurationInput" type="number" min="1" step="0.1" value="6" />
+              </div>
+              <div class="settings-block drawer-actions">
+                <button id="exportButton" class="primary">Export Video</button>
+                <button id="exportJsonButton">Save JSON</button>
+                <input id="importJsonInput" type="file" accept="application/json,.json" />
+                <button id="saveLocalButton">Save Local</button>
+                <button id="loadLocalButton">Load Local</button>
+                <button id="copyEmbedButton">Copy Embed URL</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <aside class="pane left-pane">
           <div class="pane-head">
             <span>01</span>
@@ -37,22 +125,6 @@
         <div class="panel-resizer" data-resizer="left" aria-hidden="true"></div>
 
         <section class="stage-pane">
-          <div class="stage-toolbar">
-            <button id="playButton">Play</button>
-            <button id="stopButton">Stop</button>
-            <button id="micButton">Mic</button>
-            <button id="fitViewButton">Fit</button>
-            <button id="centerViewButton">Center</button>
-            <label class="toolbar-label">Gain <input id="gainInput" type="range" min="0.2" max="3" step="0.05" value="1" /></label>
-            <label class="toolbar-label">Smooth <input id="smoothingInput" type="range" min="0.1" max="0.95" step="0.05" value="0.72" /></label>
-            <label class="toolbar-label">Zoom <input id="zoomInput" type="range" min="0.35" max="2.2" step="0.05" value="1" /></label>
-            <div class="toolbar-metrics">
-              <span>eng <strong id="energyReadout">0.00</strong></span>
-              <span>fps <strong id="fpsReadout">0</strong></span>
-              <span>t <strong id="timeReadout">0.00s</strong></span>
-            </div>
-          </div>
-
           <div id="stageViewport" class="stage-viewport">
             <div id="stageWrap" class="stage-wrap">
               <div id="stageSurface" class="stage-surface">
@@ -71,6 +143,14 @@
         </section>
 
         <aside class="pane layers-pane">
+          <div class="settings-block source-block">
+            <label>Audio Source</label>
+            <div class="stack-actions">
+              <input id="audioFileInput" type="file" accept="audio/*" />
+              <input id="audioUrlInput" type="url" placeholder="Direct audio URL" />
+              <button id="loadAudioButton">Load Audio</button>
+            </div>
+          </div>
           <div class="pane-head">
             <span>02</span>
             <strong>Layers</strong>
@@ -84,79 +164,11 @@
         <aside class="pane settings-pane">
           <div class="pane-head">
             <span>03</span>
-            <strong>Settings</strong>
+            <strong>Inspector</strong>
             <button class="pane-toggle" data-pane-toggle="settings">Hide</button>
-          </div>
-          <div class="settings-block">
-            <label>Scene Name</label>
-            <input id="sceneName" type="text" value="new_scene" />
-          </div>
-          <div class="settings-block">
-            <label>Background</label>
-            <div class="color-row">
-              <input id="backgroundInput" type="color" value="#000000" />
-              <span id="backgroundHexReadout">#000000</span>
-            </div>
-          </div>
-          <div class="settings-block">
-            <label>Source</label>
-            <div class="stack-actions">
-              <input id="audioFileInput" type="file" accept="audio/*" />
-              <input id="audioUrlInput" type="url" placeholder="Direct audio URL" />
-              <button id="loadAudioButton">Load Audio</button>
-            </div>
-          </div>
-          <div class="settings-block">
-            <label>Canvas</label>
-            <div class="button-grid">
-              <button data-canvas-preset="square" class="active">Square</button>
-              <button data-canvas-preset="portrait">Portrait</button>
-              <button data-canvas-preset="landscape">Landscape</button>
-            </div>
           </div>
           <div id="inspectorPane" class="inspector-pane"></div>
           <div class="pane-subhead">Inspector: <strong id="inspectorTitle">Settings</strong></div>
-        </aside>
-
-        <div class="panel-resizer" data-resizer="settings" aria-hidden="true"></div>
-
-        <aside class="pane export-pane">
-          <div class="pane-head">
-            <span>04</span>
-            <strong>Export</strong>
-            <button class="pane-toggle" data-pane-toggle="export">Hide</button>
-          </div>
-          <div class="settings-block">
-            <label>Resolution</label>
-            <div class="button-grid">
-              <button data-scale="1" class="active">1x</button>
-              <button data-scale="2">2x</button>
-              <button data-scale="4">4x</button>
-            </div>
-          </div>
-          <div class="settings-block">
-            <label>Format</label>
-            <div class="button-grid">
-              <button data-format="webm" class="active">WebM</button>
-              <button data-format="mp4">MP4</button>
-            </div>
-          </div>
-          <div class="settings-block">
-            <label>Clip Start</label>
-            <input id="clipStartInput" type="number" min="0" step="0.1" value="0" />
-          </div>
-          <div class="settings-block">
-            <label>Clip Duration</label>
-            <input id="clipDurationInput" type="number" min="1" step="0.1" value="6" />
-          </div>
-          <div class="stack-actions">
-            <button id="exportButton" class="primary">Export Video</button>
-            <button id="exportJsonButton">Save JSON</button>
-            <input id="importJsonInput" type="file" accept="application/json,.json" />
-            <button id="saveLocalButton">Save Local</button>
-            <button id="loadLocalButton">Load Local</button>
-            <button id="copyEmbedButton">Copy Embed URL</button>
-          </div>
         </aside>
       </main>
     </div>

@@ -25,6 +25,8 @@ const elements = {
   stageViewport: document.getElementById("stageViewport"),
   stageWrap: document.getElementById("stageWrap"),
   stageSurface: document.getElementById("stageSurface"),
+  sceneDrawer: document.getElementById("sceneDrawer"),
+  exportDrawer: document.getElementById("exportDrawer"),
   layerCountReadout: document.getElementById("layerCountReadout"),
   sceneName: document.getElementById("sceneName"),
   backgroundInput: document.getElementById("backgroundInput"),
@@ -46,14 +48,14 @@ const elements = {
   stopButton: document.getElementById("stopButton"),
   fitViewButton: document.getElementById("fitViewButton"),
   centerViewButton: document.getElementById("centerViewButton"),
+  sceneMenuButton: document.getElementById("sceneMenuButton"),
+  exportMenuButton: document.getElementById("exportMenuButton"),
+  panelRestoreButtons: Array.from(document.querySelectorAll("[data-pane-restore]")),
   gainInput: document.getElementById("gainInput"),
   smoothingInput: document.getElementById("smoothingInput"),
   zoomInput: document.getElementById("zoomInput"),
   clipStartInput: document.getElementById("clipStartInput"),
   clipDurationInput: document.getElementById("clipDurationInput"),
-  energyReadout: document.getElementById("energyReadout"),
-  fpsReadout: document.getElementById("fpsReadout"),
-  timeReadout: document.getElementById("timeReadout"),
   statusReadout: document.getElementById("statusReadout"),
   searchInput: document.getElementById("searchInput"),
   libraryTabButtons: Array.from(document.querySelectorAll("[data-library-tab]")),
@@ -86,11 +88,11 @@ const state = {
   recording: null,
   lastFrameAt: performance.now(),
   stageZoom: 1,
+  openDrawer: "",
   collapsedPanes: {
     left: false,
     layers: false,
-    settings: false,
-    export: false
+    settings: false
   }
 };
 
@@ -200,6 +202,8 @@ function bindEvents() {
   elements.stopButton.addEventListener("click", stopPlayback);
   elements.fitViewButton.addEventListener("click", fitStageToViewport);
   elements.centerViewButton.addEventListener("click", centerStageViewport);
+  bindDrawerToggle(elements.sceneMenuButton, "scene");
+  bindDrawerToggle(elements.exportMenuButton, "export");
   elements.gainInput.addEventListener("input", () => {
     state.scene.audio.gain = Number(elements.gainInput.value);
     if (state.gainNode) {
@@ -233,12 +237,25 @@ function bindEvents() {
       renderPaneState();
     });
   });
+  elements.panelRestoreButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const key = button.dataset.paneRestore;
+      state.collapsedPanes[key] = false;
+      renderPaneState();
+      centerStageViewport();
+    });
+  });
   elements.resizers.forEach((handle) => {
     handle.addEventListener("pointerdown", (event) => startResizing(event, handle.dataset.resizer));
   });
   window.addEventListener("resize", () => {
     applyStageZoom();
     centerStageViewport();
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".menu-button") && !event.target.closest(".top-drawer")) {
+      setOpenDrawer("");
+    }
   });
 }
 
@@ -250,6 +267,7 @@ function renderAll() {
   renderInspector();
   renderSettingsButtons();
   renderPaneState();
+  renderDrawerState();
   syncSceneToRenderer();
 }
 
@@ -420,7 +438,7 @@ function renderInspector() {
       selectedEffect.name = value || selectedEffect.name;
       renderLayers();
     });
-    renderNumberInput("Amount", selectedEffect.amount, 0, 2, 0.01, (value) => {
+    renderNumberInput("Amount", selectedEffect.amount, 0, 4, 0.01, (value) => {
       selectedEffect.amount = value;
       markSceneDirty();
     });
@@ -443,7 +461,7 @@ function renderInspector() {
       selectedLayer.opacity = value;
       markSceneDirty();
     });
-    renderNumberInput("Audio Reactivity", selectedLayer.audioAmount, 0, 3, 0.05, (value) => {
+    renderNumberInput("Audio Reactivity", selectedLayer.audioAmount, 0, 6, 0.05, (value) => {
       selectedLayer.audioAmount = value;
       markSceneDirty();
     });
@@ -668,9 +686,7 @@ function stopPlayback() {
 
 function tick() {
   const now = performance.now();
-  const frameDelta = Math.max(1, now - state.lastFrameAt);
   state.lastFrameAt = now;
-  elements.fpsReadout.textContent = `${Math.round(1000 / frameDelta)} fps`;
 
   if (state.analyser) {
     state.features = analyzeFrequencyData(state.analyser, state.features);
@@ -686,9 +702,6 @@ function tick() {
   visualizer.setFeatures(state.features);
   visualizer.setTime(state.scrubTime);
   visualizer.render();
-
-  elements.energyReadout.textContent = state.features.energy.toFixed(2);
-  elements.timeReadout.textContent = `${state.scrubTime.toFixed(2)}s`;
 
   requestAnimationFrame(tick);
 }
@@ -854,6 +867,10 @@ function renderPaneState() {
     if (button) {
       button.textContent = state.collapsedPanes[key] ? "Show" : "Hide";
     }
+    const restoreButton = elements.panelRestoreButtons.find((item) => item.dataset.paneRestore === key);
+    if (restoreButton) {
+      restoreButton.classList.toggle("is-visible", state.collapsedPanes[key]);
+    }
   });
 }
 
@@ -895,6 +912,26 @@ function startResizing(event, key) {
 
   window.addEventListener("pointermove", onMove);
   window.addEventListener("pointerup", onUp);
+}
+
+function bindDrawerToggle(button, key) {
+  button.addEventListener("click", () => {
+    setOpenDrawer(state.openDrawer === key ? "" : key);
+  });
+}
+
+function setOpenDrawer(key) {
+  state.openDrawer = key;
+  renderDrawerState();
+}
+
+function renderDrawerState() {
+  const sceneOpen = state.openDrawer === "scene";
+  const exportOpen = state.openDrawer === "export";
+  elements.sceneDrawer.classList.toggle("is-open", sceneOpen);
+  elements.exportDrawer.classList.toggle("is-open", exportOpen);
+  elements.sceneMenuButton.classList.toggle("is-open", sceneOpen);
+  elements.exportMenuButton.classList.toggle("is-open", exportOpen);
 }
 
 function fitStageToViewport() {
